@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Character creator: five doors for agents</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/mmo.css" />
+  </head>
+  <body>
+    <main class="screen mmo">
+      <h1>One character creator, five doors</h1>
+      <p class="step-label">Same wizard, same rules. Only the door for agents changes.</p>
+      <ul class="doors">
+        <li>
+          <a href="/plain/">1 · Regular UI</a>
+          <p>No agent code. An agent reads the page and clicks through five steps.</p>
+        </li>
+        <li>
+          <a href="/webmcp/">2 · WebMCP</a>
+          <p>The same screen plus four tools you write, like <code>update_character</code> and <code>create_character</code>.</p>
+        </li>
+        <li>
+          <a href="/ui-sdk/">3 · UI SDK</a>
+          <p>Built from UI SDK components. Two lines register <code>snapshot</code>, <code>query</code> and <code>act</code>.</p>
+        </li>
+        <li>
+          <a href="/ui-sdk-tools/">4 · UI SDK + your tools</a>
+          <p>Both on one page: the three generic tools and your four. The agent picks.</p>
+        </li>
+        <li>
+          <a href="/declarative/">+ A plain HTML form</a>
+          <p>The smallest possible WebMCP tool: two attributes on a form.</p>
+        </li>
+      </ul>
+      <p class="note">Race them with an agent: <code>npm run compare</code>. The fifth door, with no browser, is <code>mcp-server/</code>.</p>
+    </main>
+  </body>
+</html>

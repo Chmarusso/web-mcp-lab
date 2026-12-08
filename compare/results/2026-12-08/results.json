@@ -1,0 +1,131 @@
+{
+  "dry": false,
+  "model": "sonnet",
+  "task": "Task: create a new MMO character with the character creator:\n- race Elf, class Mage\n- hair style Long, height 168 cm\n- turn on Glowing eyes; Scars and Tattoos stay off\n- attributes: Strength 3, Dexterity 4, Intelligence 9, Vitality 4\n- name Lyra Moonwhisper, server NA Dawn\nThen create the character (confirm when asked).",
+  "rounds": [
+    [
+      {
+        "arm": "Regular UI",
+        "calls": 24,
+        "chars": 27859,
+        "seconds": 59.195,
+        "tokens": 309464,
+        "cost": 0.1414188,
+        "correct": true,
+        "saved": [
+          {
+            "race": "elf",
+            "class": "mage",
+            "hair": "long",
+            "height": 168,
+            "cosmetics": {
+              "scars": false,
+              "tattoos": false,
+              "glowing-eyes": true
+            },
+            "attributes": {
+              "strength": 3,
+              "dexterity": 4,
+              "intelligence": 9,
+              "vitality": 4
+            },
+            "name": "Lyra Moonwhisper",
+            "server": "na-dawn"
+          }
+        ],
+        "message": "Succeeded, with one caveat. I made 24 tool calls, counting `done`.\n\nThe review page showed every value correct before I created the character. That covered Elf, Mage, Long hair, 168 cm, Glowing eyes only, and attributes 3/4/9/4. It also showed the name Lyra Moonwhisper on NA Dawn. I confirmed the \"Create\" dialog. The page showed no success message afterward and stayed on the review step. The dialog closed, so I believe it worked, but I didn't see confirmation.\n\nTwo things were awkward:\n- The dropdowns were custom widgets, so `select` failed. I had to click the dropdown and then click the option.\n- A click on the Glowing eyes switch timed out while the hair dropdown was still open. It worked after I picked \"Long\"."
+      },
+      {
+        "arm": "WebMCP (your tools)",
+        "calls": 3,
+        "chars": 385,
+        "seconds": 15.249,
+        "tokens": 33092,
+        "cost": 0.034186900000000006,
+        "correct": true,
+        "saved": [
+          {
+            "race": "elf",
+            "class": "mage",
+            "hair": "long",
+            "height": 168,
+            "cosmetics": {
+              "scars": false,
+              "tattoos": false,
+              "glowing-eyes": true
+            },
+            "attributes": {
+              "strength": 3,
+              "dexterity": 4,
+              "intelligence": 9,
+              "vitality": 4
+            },
+            "name": "Lyra Moonwhisper",
+            "server": "na-dawn"
+          }
+        ],
+        "message": "Succeeded. I made 3 tool calls: update_character, create_character and done.\n\nOne update call set every field. Its response showed all values correct, 0 points left and no problems. I took that response as the check and didn't call get_character separately. create_character then confirmed that Lyra Moonwhisper (Elf Mage) was created on NA Dawn. The app never asked me to confirm, and nothing went wrong."
+      },
+      {
+        "arm": "UI SDK (generic tools)",
+        "calls": 8,
+        "chars": 7526,
+        "seconds": 30.398,
+        "tokens": 92454,
+        "cost": 0.07212640000000001,
+        "correct": true,
+        "saved": [
+          {
+            "race": "elf",
+            "class": "mage",
+            "hair": "long",
+            "height": 168,
+            "cosmetics": {
+              "scars": false,
+              "tattoos": false,
+              "glowing-eyes": true
+            },
+            "attributes": {
+              "strength": 3,
+              "dexterity": 4,
+              "intelligence": 9,
+              "vitality": 4
+            },
+            "name": "Lyra Moonwhisper",
+            "server": "na-dawn"
+          }
+        ],
+        "message": "I created Lyra Moonwhisper, an Elf Mage on NA Dawn, and confirmed the \"Create\" dialog. I never saw a success message, only that the dialog closed.\n\nI made 8 tool calls before `done`, and 9 counting `done`.\n\nBefore creating, I checked every value:\n- Hair style: Long\n- Height: 168 cm\n- Glowing eyes: on\n- Scars and Tattoos: off\n- Attributes: Strength 3, Dexterity 4, Intelligence 9, Vitality 4\n\nThe creator is a multi-step wizard, so my first all-in-one call failed at the Hair style step. It had already set Race and Class. I then went through the steps with \"Next\". The confirmation dialog warned that race and class can't be changed later."
+      }
+    ]
+  ],
+  "medians": [
+    {
+      "arm": "Regular UI",
+      "calls": 24,
+      "chars": 27859,
+      "seconds": 59.195,
+      "tokens": 309464,
+      "cost": 0.1414188,
+      "correct": "1/1"
+    },
+    {
+      "arm": "WebMCP (your tools)",
+      "calls": 3,
+      "chars": 385,
+      "seconds": 15.249,
+      "tokens": 33092,
+      "cost": 0.034186900000000006,
+      "correct": "1/1"
+    },
+    {
+      "arm": "UI SDK (generic tools)",
+      "calls": 8,
+      "chars": 7526,
+      "seconds": 30.398,
+      "tokens": 92454,
+      "cost": 0.07212640000000001,
+      "correct": "1/1"
+    }
+  ]
+}

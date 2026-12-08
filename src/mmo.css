@@ -1,0 +1,571 @@
+/* MMO character creator: futuristic RPG look. Scoped to .mmo so the
+   original settings screens keep their plain styles. Visual only. */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap");
+
+body:has(.mmo) {
+  --bg: #05070f;
+  --panel: rgba(14, 20, 42, 0.72);
+  --line: rgba(120, 160, 255, 0.18);
+  --cyan: #3ef0ff;
+  --violet: #9b6bff;
+  --gold: #f2c46d;
+  --text: #dde6ff;
+  --muted: #8a97bd;
+  min-height: 100vh;
+  box-sizing: border-box;
+  color: var(--text);
+  font: 500 15px/1.4 "Rajdhani", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  background:
+    radial-gradient(60% 40% at 15% 0%, rgba(155, 107, 255, 0.28), transparent 70%),
+    radial-gradient(50% 35% at 100% 30%, rgba(62, 240, 255, 0.16), transparent 70%),
+    radial-gradient(80% 50% at 50% 110%, rgba(242, 196, 109, 0.12), transparent 70%),
+    linear-gradient(rgba(120, 160, 255, 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(120, 160, 255, 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
+}
+
+.mmo {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto;
+  gap: 18px;
+  padding: 22px 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 30px 80px -20px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
+/* corner brackets */
+.mmo::before,
+.mmo::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--cyan);
+  filter: drop-shadow(0 0 6px var(--cyan));
+  pointer-events: none;
+}
+.mmo::before {
+  top: 6px;
+  right: 6px;
+  border-left: 0;
+  border-bottom: 0;
+}
+.mmo::after {
+  bottom: 6px;
+  left: 6px;
+  border-right: 0;
+  border-top: 0;
+}
+
+.mmo h1 {
+  font: 800 26px/1.1 "Cinzel", serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--gold), #fff3d6 45%, var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(242, 196, 109, 0.35));
+}
+.mmo .step-label {
+  margin: -8px 0 0;
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* step rail */
+.rail {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.rail-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.rail-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: calc(50% + 16px);
+  right: calc(-50% + 16px);
+  height: 2px;
+  background: var(--line);
+}
+.rail-step[data-state="done"]::after {
+  background: linear-gradient(90deg, var(--violet), var(--cyan));
+  box-shadow: 0 0 8px var(--cyan);
+}
+.rail-node {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--muted);
+  background: rgba(120, 160, 255, 0.22);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.rail-step[data-state="done"] .rail-node {
+  color: var(--bg);
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+.rail-step[data-state="current"] .rail-node {
+  color: #1a1206;
+  background: var(--gold);
+}
+.rail-step[data-state="current"] {
+  color: var(--gold);
+}
+.rail-name {
+  max-width: 80px;
+  line-height: 1.1;
+}
+
+/* hero preview card */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, rgba(155, 107, 255, 0.16), rgba(62, 240, 255, 0.06));
+}
+.hero-sigil {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  font-size: 28px;
+  color: var(--gold);
+  border: 1px solid rgba(242, 196, 109, 0.5);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 196, 109, 0.18), transparent 70%);
+  box-shadow: inset 0 0 18px rgba(242, 196, 109, 0.25);
+}
+.hero-sigil[data-glow] {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 22px rgba(62, 240, 255, 0.7),
+    inset 0 0 18px rgba(62, 240, 255, 0.4);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow:
+      0 0 34px rgba(62, 240, 255, 0.95),
+      inset 0 0 22px rgba(62, 240, 255, 0.55);
+  }
+}
+.hero-text {
+  flex: 1;
+  min-width: 0;
+}
+.hero-name {
+  font: 600 17px/1.2 "Cinzel", serif;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-sub {
+  color: var(--muted);
+  font-size: 13px;
+}
+.hero-bars {
+  display: grid;
+  gap: 3px;
+  margin-top: 6px;
+}
+.hero-bars i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+.hero-bars i:nth-child(1) { background: #ff6b6b; }
+.hero-bars i:nth-child(2) { background: #6bffb0; }
+.hero-bars i:nth-child(3) { background: var(--violet); }
+.hero-bars i:nth-child(4) { background: var(--gold); }
+.hero-power {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--gold);
+}
+.hero-power b {
+  font: 800 22px/1 "Cinzel", serif;
+  text-shadow: 0 0 12px rgba(242, 196, 109, 0.6);
+}
+.hero-power small {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* labels */
+.mmo .field > :first-child,
+.mmo label:not(.choice) {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* race tiles */
+.mmo .race-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mmo .race-grid .choice {
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: rgba(5, 7, 15, 0.55);
+  font-size: 16px;
+  font-weight: 700;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.mmo .race-grid .choice:hover {
+  border-color: rgba(62, 240, 255, 0.5);
+}
+.mmo .race-grid .choice:has([aria-checked="true"]) {
+  color: #fff;
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(242, 196, 109, 0.22), rgba(155, 107, 255, 0.12));
+  box-shadow: 0 0 18px rgba(242, 196, 109, 0.3), inset 0 0 12px rgba(242, 196, 109, 0.15);
+}
+.mmo .radio {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: transparent;
+  transform: rotate(45deg);
+}
+.mmo .radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+
+/* inputs, selects, buttons */
+.mmo input,
+.mmo .trigger {
+  font: 600 16px "Rajdhani", sans-serif;
+  color: #fff;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(5, 7, 15, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.mmo input:focus,
+.mmo .trigger:focus-visible,
+.mmo .trigger[aria-expanded="true"] {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan), 0 0 16px rgba(62, 240, 255, 0.35);
+}
+.mmo .trigger {
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233ef0ff' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.mmo .button,
+body:has(.mmo) .dialog .button {
+  font: 700 14px "Rajdhani", sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(5, 7, 15, 0.6);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.mmo .button:hover,
+body:has(.mmo) .dialog .button:hover {
+  color: #fff;
+  background: rgba(62, 240, 255, 0.12);
+}
+/* the forward action: Next / Create character */
+.mmo .actions .button:last-child,
+body:has(.mmo) .dialog .row .button:last-child {
+  color: #1a1206;
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--gold), #ffe2a3);
+  box-shadow: 0 0 20px rgba(242, 196, 109, 0.45);
+}
+.mmo .actions .button:last-child:hover,
+body:has(.mmo) .dialog .row .button:last-child:hover {
+  background: linear-gradient(90deg, #ffe2a3, #fff);
+}
+.mmo .actions {
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.mmo .actions .button:only-child {
+  margin-left: auto;
+}
+
+/* number inputs */
+.mmo .field .row {
+  gap: 0;
+}
+.mmo .field .row input {
+  width: 64px;
+  flex: none;
+  text-align: center;
+  font-size: 20px;
+  color: var(--gold);
+}
+.mmo .field .row .button {
+  width: 40px;
+  padding: 9px 0;
+  font-size: 18px;
+  letter-spacing: 0;
+  color: var(--cyan);
+  clip-path: none;
+}
+.mmo .points {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(155, 107, 255, 0.45);
+  background: linear-gradient(90deg, rgba(155, 107, 255, 0.2), transparent);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.mmo .attributes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* slider */
+.mmo .slider-track {
+  height: 6px;
+  border-radius: 0;
+  background: rgba(120, 160, 255, 0.15);
+}
+.mmo .slider-indicator {
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--violet), var(--cyan));
+  box-shadow: 0 0 10px var(--cyan);
+}
+.mmo .slider-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--cyan);
+  border-radius: 0;
+  background: var(--bg);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px var(--cyan);
+}
+.mmo output {
+  font: 800 22px "Cinzel", serif;
+  color: var(--gold);
+}
+
+/* cosmetics switches */
+.mmo .choice:has(.switch) {
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: rgba(5, 7, 15, 0.45);
+  font-size: 15px;
+  font-weight: 600;
+}
+.mmo .switch {
+  width: 40px;
+  height: 20px;
+  border-radius: 0;
+  background: rgba(120, 160, 255, 0.18);
+}
+.mmo .switch-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: var(--muted);
+}
+.mmo .switch[aria-checked="true"],
+.mmo .switch[data-checked] {
+  background: rgba(62, 240, 255, 0.25);
+  box-shadow: 0 0 12px rgba(62, 240, 255, 0.5);
+}
+.mmo .switch[aria-checked="true"] .switch-thumb,
+.mmo .switch[data-checked] .switch-thumb {
+  transform: translateX(20px);
+  background: var(--cyan);
+}
+
+/* review */
+.mmo .summary {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: rgba(5, 7, 15, 0.5);
+  gap: 6px 18px;
+}
+.mmo .summary dt {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.mmo .summary dd {
+  color: #fff;
+  font-weight: 700;
+}
+.mmo [role="alert"] {
+  padding: 8px 12px;
+  color: #ffb4b4;
+  border-left: 3px solid #ff5c7a;
+  background: rgba(255, 92, 122, 0.1);
+}
+
+/* popups and dialog (portaled, so scoped via body) */
+body:has(.mmo) .popup {
+  padding: 4px;
+  border: 1px solid rgba(62, 240, 255, 0.4);
+  border-radius: 0;
+  color: var(--text);
+  background: rgba(8, 12, 26, 0.96);
+  box-shadow: 0 0 24px rgba(62, 240, 255, 0.2), 0 20px 40px rgba(0, 0, 0, 0.6);
+  font: 600 15px "Rajdhani", sans-serif;
+}
+body:has(.mmo) .item {
+  padding: 7px 10px;
+  border-radius: 0;
+}
+body:has(.mmo) .item[data-highlighted] {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(62, 240, 255, 0.22), transparent);
+}
+body:has(.mmo) .backdrop {
+  background: rgba(3, 4, 10, 0.75);
+  backdrop-filter: blur(3px);
+}
+body:has(.mmo) .dialog {
+  color: var(--text);
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: linear-gradient(160deg, rgba(30, 22, 8, 0.97), rgba(10, 12, 28, 0.97));
+  box-shadow: 0 0 40px rgba(242, 196, 109, 0.35);
+  font-family: "Rajdhani", sans-serif;
+}
+body:has(.mmo) .dialog h2 {
+  margin: 0;
+  font: 800 20px/1.2 "Cinzel", serif;
+  color: var(--gold);
+}
+body:has(.mmo) .dialog p {
+  margin: 0;
+  color: var(--muted);
+}
+body:has(.mmo) .banner {
+  margin: -24px -24px 24px;
+  background: rgba(5, 7, 15, 0.9);
+  border-bottom: 1px solid var(--line);
+  color: var(--cyan);
+}
+
+/* themed focus ring for every control */
+body:has(.mmo) .button:focus-visible,
+body:has(.mmo) .radio:focus-visible,
+body:has(.mmo) .switch:focus-visible,
+body:has(.mmo) .slider-thumb:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+body:has(.mmo) .button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Starter additions: success notice (set by the WebMCP tools) and page chrome */
+.mmo [role="status"] {
+  padding: 8px 12px;
+  color: #b6ffe0;
+  border-left: 3px solid #37e6a5;
+  background: rgba(55, 230, 165, 0.1);
+}
+.mmo select {
+  font: inherit;
+  color: inherit;
+  padding: 10px 12px;
+  border: 1px solid rgba(120, 140, 200, 0.28);
+  border-radius: 0;
+  background: rgba(4, 6, 16, 0.7);
+}
+.mmo .doors {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mmo .doors li {
+  padding: 12px 14px;
+  border: 1px solid rgba(120, 140, 200, 0.28);
+  background: rgba(4, 6, 16, 0.5);
+}
+.mmo .doors a {
+  color: #5ee7ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.mmo .doors p,
+.mmo .note {
+  margin: 4px 0 0;
+  opacity: 0.75;
+}
+.mmo code {
+  color: #f5c66a;
+}
+.door-note {
+  max-width: 420px;
+  margin: 12px 0 0;
+  font: 12px/1.4 system-ui, sans-serif;
+  color: #8a93b8;
+}
+.door-note a {
+  color: #5ee7ff;
+}

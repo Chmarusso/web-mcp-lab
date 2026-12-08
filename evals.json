@@ -1,0 +1,45 @@
+[
+  {
+    "name": "Read the options",
+    "messages": [
+      { "role": "user", "type": "message", "content": "Which races and servers can I pick?" }
+    ],
+    "expectedCall": [{ "functionName": "get_character_options", "arguments": {} }]
+  },
+  {
+    "name": "Set race and class in one call",
+    "messages": [
+      { "role": "user", "type": "message", "content": "Make my character an Elf Mage." }
+    ],
+    "expectedCall": [
+      { "functionName": "update_character", "arguments": { "race": "Elf", "class": "Mage" } }
+    ]
+  },
+  {
+    "name": "Build the whole character, then create it",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Create an Elf Mage called Lyra Moonwhisper on NA Dawn: long hair, 168 cm, glowing eyes, Strength 3, Dexterity 4, Intelligence 9, Vitality 4."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "update_character",
+        "arguments": {
+          "race": "Elf",
+          "class": "Mage",
+          "hair_style": "Long",
+          "height_cm": 168,
+          "cosmetics": { "glowing_eyes": true },
+          "attributes": { "strength": 3, "dexterity": 4, "intelligence": 9, "vitality": 4 },
+          "name": "Lyra Moonwhisper",
+          "server": "NA Dawn"
+        }
+      },
+      { "functionName": "get_character", "arguments": {} },
+      { "functionName": "create_character", "arguments": {} }
+    ]
+  }
+]

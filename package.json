@@ -1,0 +1,34 @@
+{
+  "name": "webmcp-starter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite --port 5599 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test:smoke": "webmcp-evals smoke -u http://localhost:5599/webmcp/?plain -e evals.json -v --chrome-channel chrome",
+    "mcp": "node mcp-server/server.js",
+    "mcp:inspect": "npx --yes @modelcontextprotocol/inspector --cli node mcp-server/server.js --method tools/list",
+    "mcp:test": "node mcp-server/test.mjs",
+    "compare": "node compare/compare.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/react": "~19.2.2",
+    "@types/react-dom": "~19.2.2",
+    "@vitejs/plugin-react": "^6.1.2",
+    "playwright": "^1.65.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0",
+    "webmcp-evals": "^0.1.1"
+  }
+}

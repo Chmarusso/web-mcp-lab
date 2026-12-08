@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reserve a character name: declarative WebMCP</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/mmo.css" />
+  </head>
+  <body>
+    <main class="screen mmo">
+      <h1>Reserve a name</h1>
+      <p class="step-label">Plain HTML. No framework, no tool code.</p>
+
+      <!--
+        Declarative WebMCP: a normal form becomes a tool with two attributes.
+        The browser builds the JSON schema from the inputs and their labels.
+        - toolname / tooldescription: required. Remove either and the tool is gone.
+        - toolparamdescription: optional, overrides the <label> text for the agent.
+        - toolautosubmit: the agent's call submits the form by itself.
+          Delete it and the form is filled in but the PERSON has to press Reserve.
+      -->
+      <form id="reserve" class="screen"
+            toolname="reserve_character_name"
+            tooldescription="Reserve a character name on one server for 24 hours."
+            toolautosubmit>
+        <div class="field">
+          <label for="name">Character name</label>
+          <input id="name" name="name" type="text" required minlength="3" maxlength="24"
+                 toolparamdescription="The name to reserve, 3 to 24 characters.">
+        </div>
+        <div class="field">
+          <label for="server">Server</label>
+          <select id="server" name="server"
+                  toolparamdescription="The server to reserve the name on.">
+            <option>EU Aurora</option>
+            <option>EU Borealis</option>
+            <option>NA Cascade</option>
+            <option>NA Dawn</option>
+            <option>Asia Ember</option>
+          </select>
+        </div>
+        <div class="row actions">
+          <button class="button" type="submit">Reserve</button>
+        </div>
+      </form>
+
+      <!-- People, screen readers and agents all need to hear that it worked. -->
+      <p id="status" role="status" hidden></p>
+    </main>
+    <p class="door-note" aria-hidden="true">+ Declarative WebMCP: two attributes on a form · <a href="/">all versions</a></p>
+
+    <script type="module">
+      const form = document.querySelector("#reserve")
+      const status = document.querySelector("#status")
+      const reserved = new Set()
+      // For tests: read what was really reserved.
+      window.__reserved = () => [...reserved]
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault() // required before respondWith()
+        const data = new FormData(form)
+        const name = String(data.get("name")).trim()
+        const entry = `${name} @ ${data.get("server")}`
+        let reply
+        if (reserved.has(entry)) {
+          reply = `"${name}" is already reserved on ${data.get("server")}. Pick another name or server.`
+        } else {
+          reserved.add(entry)
+          reply = `Reserved "${name}" on ${data.get("server")} for 24 hours.`
+        }
+        status.hidden = false
+        status.textContent = reply
+        // e.agentInvoked is true when an agent called the tool.
+        // respondWith() sends the result back to the model.
+        if (e.agentInvoked) e.respondWith(Promise.resolve(reply))
+        // Gotcha: do NOT call form.reset() here. During an agent call, reset()
+        // cancels the tool ("toolcancel") and the agent gets "Canceled" back.
+        form.elements.name.value = ""
+      })
+    </script>
+  </body>
+</html>

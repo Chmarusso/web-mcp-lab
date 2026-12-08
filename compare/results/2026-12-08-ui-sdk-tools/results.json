@@ -1,0 +1,51 @@
+{
+  "dry": false,
+  "model": "sonnet",
+  "task": "Task: create a new MMO character with the character creator:\n- race Elf, class Mage\n- hair style Long, height 168 cm\n- turn on Glowing eyes; Scars and Tattoos stay off\n- attributes: Strength 3, Dexterity 4, Intelligence 9, Vitality 4\n- name Lyra Moonwhisper, server NA Dawn\nThen create the character (confirm when asked).",
+  "rounds": [
+    [
+      {
+        "arm": "UI SDK + your tools",
+        "calls": 3,
+        "chars": 385,
+        "seconds": 22.611,
+        "tokens": 38601,
+        "cost": 0.039959600000000005,
+        "correct": true,
+        "saved": [
+          {
+            "race": "elf",
+            "class": "mage",
+            "hair": "long",
+            "height": 168,
+            "cosmetics": {
+              "scars": false,
+              "tattoos": false,
+              "glowing-eyes": true
+            },
+            "attributes": {
+              "strength": 3,
+              "dexterity": 4,
+              "intelligence": 9,
+              "vitality": 4
+            },
+            "name": "Lyra Moonwhisper",
+            "server": "na-dawn"
+          }
+        ],
+        "message": "Succeeded. Lyra Moonwhisper (Elf Mage) was created on NA Dawn.\n\nI made 3 tool calls: one `update_character`, one `create_character` and one `done`. The `update_character` response showed every value as requested, with 0 points left and no problems, so I created the character right after it. Nothing went wrong, and no confirmation prompt came up."
+      }
+    ]
+  ],
+  "medians": [
+    {
+      "arm": "UI SDK + your tools",
+      "calls": 3,
+      "chars": 385,
+      "seconds": 22.611,
+      "tokens": 38601,
+      "cost": 0.039959600000000005,
+      "correct": "1/1"
+    }
+  ]
+}

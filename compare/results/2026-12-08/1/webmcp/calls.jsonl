@@ -1,0 +1,2 @@
+{"at":7673,"ms":12,"tool":"update_character","args":["{\"race\":\"Elf\",\"class\":\"Mage\",\"hair_style\":\"Long\",\"height_cm\":168,\"cosmetics\":{\"glowing_eyes\":true,\"scars\":false,\"tattoos\":false},\"attributes\":{\"strength\":3,\"dexterity\":4,\"intelligence\":9,\"vitality\":4},\"name\":\"Lyra Moonwhisper\",\"server\":\"NA Dawn\"}"],"chars":305}
+{"at":9580,"ms":10,"tool":"create_character","args":["{}"],"chars":80}
