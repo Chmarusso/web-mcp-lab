@@ -5,11 +5,11 @@
 // talks to the small CharacterApi each screen provides.
 import { createAgent, registerTools } from "@ui-sdk/react/agent"
 import { agentTools } from "@ui-sdk/core/agent"
-import { mount } from "../screens/ui-sdk-mmo"
+import { askForConfirmed, mount } from "../screens/ui-sdk-mmo"
 import { connectTools } from "../webmcp/tools"
 
 const agent = createAgent()
-registerTools(agent, { allow: () => true })
+registerTools(agent, { allow: askForConfirmed })
 Object.assign(window, { __agent: agent, __agentTools: agentTools })
 
 mount(document.getElementById("root")!, connectTools)

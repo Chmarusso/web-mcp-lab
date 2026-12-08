@@ -91,7 +91,7 @@ const DRY = {
     await choose('Server', 'NA Dawn');
     await click('button "Next"');
     await click('button "Create character"');
-    await click('button "Create"');
+    await click('button "Yes, create"');
   },
   webmcp: async (call) => {
     await call(
@@ -127,7 +127,7 @@ const DRY = {
     await act([set('Strength', 3), set('Dexterity', 4), set('Intelligence', 9), set('Vitality', 4), press('Next')]);
     await act([set('Character name', 'Lyra Moonwhisper'), set('Server', 'NA Dawn'), press('Next')]);
     await act([press('Create character')]);
-    await act([{ ref: 'dialog', action: 'press', args: ['Create'] }]);
+    await act([{ ref: 'dialog', action: 'press', args: ['Yes, create'] }]);
   },
 };
 
@@ -188,6 +188,9 @@ async function openArm({ id, port, token, dir }) {
     args: ['--enable-features=WebMCP'],
   });
   const page = await browser.newPage({ viewport: { width: 480, height: 900 } });
+  // The harness plays the person: the task says to confirm, so it answers yes
+  // when the page asks (UI SDK asks before an agent presses "Yes, create").
+  page.on('dialog', (dialog) => dialog.accept());
   // ?plain hides the decorative step rail and hero card, which only add text
   // for the browser tools to read. Pass --decor to keep them (for recording).
   await page.goto(flags.app + arm.path + (flags.decor ? '' : '?plain'));

@@ -51,35 +51,48 @@ function describe(character: Character) {
   }
 }
 
-type Patch = {
-  race?: string
-  class?: string
-  hair_style?: string
-  height_cm?: number
-  cosmetics?: Record<string, boolean>
-  attributes?: Record<string, number>
-  name?: string
-  server?: string
-}
+const fields = [
+  "race",
+  "class",
+  "hair_style",
+  "height_cm",
+  "cosmetics",
+  "attributes",
+  "name",
+  "server",
+]
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
 
 // Turns the agent's input into a change to the draft, or says what was wrong.
-function toChange(current: Character, input: Patch) {
+// Anything it doesn't understand is an error, never silently dropped: an
+// agent that sent "Strength" must not be told its change worked.
+function toChange(current: Character, input: unknown) {
   const change: Partial<Character> = {}
   const errors: string[] = []
+  if (!isRecord(input)) {
+    return { change, errors: ["Send an object with the fields to change."] }
+  }
+  for (const field of Object.keys(input)) {
+    if (!fields.includes(field)) {
+      errors.push(`Unknown field "${field}". Fields: ${fields.join(", ")}.`)
+    }
+  }
   const pick = (
     field: "race" | "class" | "hair" | "server",
     list: Option[],
-    text: string | undefined,
+    text: unknown,
     name: string
   ) => {
     if (text === undefined) {
       return
     }
-    const value = find(list, text)
+    const value = typeof text === "string" ? find(list, text) : undefined
     if (value) {
       change[field] = value
     } else {
-      errors.push(`Unknown ${name} "${text}". Choose one of: ${labels(list).join(", ")}.`)
+      errors.push(`Unknown ${name} ${JSON.stringify(text)}. Choose one of: ${labels(list).join(", ")}.`)
     }
   }
   pick("race", races, input.race, "race")
@@ -87,27 +100,52 @@ function toChange(current: Character, input: Patch) {
   pick("hair", hairStyles, input.hair_style, "hair style")
   pick("server", servers, input.server, "server")
   if (input.height_cm !== undefined) {
-    change.height = input.height_cm
+    if (Number.isInteger(input.height_cm)) {
+      change.height = Number(input.height_cm)
+    } else {
+      errors.push(`height_cm must be a whole number from ${height.min} to ${height.max}.`)
+    }
   }
   if (input.name !== undefined) {
-    change.name = input.name.trim()
+    if (typeof input.name === "string") {
+      change.name = input.name.trim()
+    } else {
+      errors.push("name must be text.")
+    }
   }
-  if (input.cosmetics) {
+  if (input.cosmetics !== undefined) {
     change.cosmetics = { ...current.cosmetics }
-    for (const item of cosmetics) {
-      const on = input.cosmetics[cosmeticKey(item)]
-      if (typeof on === "boolean") {
+    const names = cosmetics.map(cosmeticKey).join(", ")
+    for (const [name, on] of Object.entries(isRecord(input.cosmetics) ? input.cosmetics : {})) {
+      // "glowing_eyes", "Glowing eyes" and "glowing-eyes" all find the same one.
+      const item = cosmetics.find((entry) => entry.value === key(name))
+      if (!item) {
+        errors.push(`Unknown cosmetic "${name}". Use: ${names}.`)
+      } else if (typeof on !== "boolean") {
+        errors.push(`Cosmetic "${name}" takes true or false.`)
+      } else {
         change.cosmetics[item.value] = on
       }
     }
+    if (!isRecord(input.cosmetics)) {
+      errors.push(`cosmetics must be an object like {"${cosmeticKey(cosmetics[0])}": true}.`)
+    }
   }
-  if (input.attributes) {
+  if (input.attributes !== undefined) {
     change.attributes = { ...current.attributes }
-    for (const item of attributes) {
-      const points = input.attributes[attributeKey(item)]
-      if (typeof points === "number") {
-        change.attributes[item.value] = points
+    const names = attributes.map(attributeKey).join(", ")
+    for (const [name, points] of Object.entries(isRecord(input.attributes) ? input.attributes : {})) {
+      const item = attributes.find((entry) => entry.value === key(name))
+      if (!item) {
+        errors.push(`Unknown attribute "${name}". Use: ${names}.`)
+      } else if (!Number.isInteger(points)) {
+        errors.push(`Attribute "${name}" takes a whole number from ${attribute.min} to ${attribute.max}.`)
+      } else {
+        change.attributes[item.value] = Number(points)
       }
+    }
+    if (!isRecord(input.attributes)) {
+      errors.push(`attributes must be an object like {"${attributeKey(attributes[0])}": 5}.`)
     }
   }
   return { change, errors }
@@ -126,7 +164,6 @@ function connectTools(api: CharacterApi) {
   // Abort this controller to unregister every tool at once.
   const controller = new AbortController()
   const options = { signal: controller.signal }
-  let created: string | null = null
 
   // Read tools. readOnlyHint tells the agent they change nothing.
   modelContext.registerTool(
@@ -182,6 +219,7 @@ function connectTools(api: CharacterApi) {
           height_cm: { type: "integer", minimum: height.min, maximum: height.max },
           cosmetics: {
             type: "object",
+            additionalProperties: false,
             description: "true turns a cosmetic on, false turns it off.",
             properties: Object.fromEntries(
               cosmetics.map((item) => [cosmeticKey(item), { type: "boolean" }])
@@ -189,6 +227,7 @@ function connectTools(api: CharacterApi) {
           },
           attributes: {
             type: "object",
+            additionalProperties: false,
             description: `Points per attribute, ${attribute.min} to ${attribute.max} each. All four must add up to exactly ${pointBudget}.`,
             properties: Object.fromEntries(
               attributes.map((item) => [
@@ -200,8 +239,9 @@ function connectTools(api: CharacterApi) {
           name: { type: "string", description: "Character name, at least 3 characters." },
           server: { type: "string", enum: labels(servers) },
         },
+        additionalProperties: false,
       },
-      execute: (input: Patch) => {
+      execute: (input: unknown) => {
         const { change, errors } = toChange(api.get(), input ?? {})
         if (errors.length) {
           // Nothing is applied when part of the input is wrong.
@@ -228,12 +268,11 @@ function connectTools(api: CharacterApi) {
         if (found.length) {
           return answer({ error: `Not created. ${found.join(" ")}` })
         }
-        const identity = answer(character)
-        if (created === identity) {
+        // The screen refuses a draft that was already created, whether a
+        // person pressed the button or an agent called this tool.
+        if (!api.create()) {
           return answer({ error: "This character was already created. Nothing was done." })
         }
-        api.create()
-        created = identity
         return answer({
           created: true,
           message: `${character.name} (${labelOf(races, character.race)} ${labelOf(classes, character.class)}) was created on ${labelOf(servers, character.server)}.`,

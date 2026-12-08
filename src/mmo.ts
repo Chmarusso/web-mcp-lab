@@ -39,11 +39,13 @@ type Character = {
 }
 
 // What a tool layer gets: read the draft, change it, finish it. Each screen
-// implements this over its own state, so the person sees every change.
+// implements this over its own state, so the person sees every change, and
+// each call returns only after the page shows it.
 type CharacterApi = {
   get: () => Character
   update: (patch: Partial<Character>) => Character
-  create: () => void
+  // false when this exact draft was already created, by a person or an agent.
+  create: () => boolean
 }
 
 function initialCharacter(): Character {
