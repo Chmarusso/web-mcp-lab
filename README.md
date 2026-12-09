@@ -1,5 +1,7 @@
 # Agent-ready starter: one character creator, five doors
 
+![One real run per version: the regular UI took 24 tool calls, 59 s and $0.141; WebMCP took 3 calls, 15 s and $0.034; UI SDK 8 calls, 30 s and $0.072; UI SDK plus your tools 3 calls, 23 s and $0.040](docs/benchmark.png)
+
 An MMO character creator (a five-step wizard) with five ways in for an AI agent. The wizard, its look and its rules are the same everywhere (`src/mmo.ts`), so the only thing that changes is the door.
 
 | Page | Door | What you write |
