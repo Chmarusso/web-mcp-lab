@@ -59,7 +59,7 @@ function createServer() {
       description:
         'List every choice the character creator offers (races, classes, hair styles, servers, cosmetics) and its rules.',
       inputSchema: z.strictObject({}),
-      annotations: { readOnlyHint: true },
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     async () =>
       ok({
@@ -96,8 +96,10 @@ function createServer() {
           .strictObject(Object.fromEntries(attributes.map((item) => [item.value, points])))
           .describe(`Points per attribute, ${attribute.min} to ${attribute.max} each, ${pointBudget} in total.`),
       }),
-      // destructiveHint is how a client knows to ask the person first.
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+      // Not read-only, so a client asks the person first. Not destructive: it
+      // only adds a character and never changes or removes one. Closed world:
+      // it touches nothing outside this server.
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     async (input) => {
       const character = {
@@ -130,7 +132,7 @@ function createServer() {
       title: 'List characters',
       description: 'List the characters created so far.',
       inputSchema: z.strictObject({}),
-      annotations: { readOnlyHint: true },
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     },
     async () => ok(roster.map(describe))
   );

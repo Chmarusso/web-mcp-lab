@@ -74,8 +74,9 @@ A sensible split: write business tools for the main jobs, and let the generic to
 3. **Every answer carries the state.** `update_character` returns the whole draft, the points left and what still blocks creating it. The agent doesn't need a second call to check.
 4. **Errors the agent can act on.** `Unknown race "Gnome". Choose one of: Human, Elf, Dwarf, Orc.`
 5. **One set of rules.** `problems()` in `src/mmo.ts` is used by the wizard, the tools and the MCP server, so an agent can't create a character a person couldn't.
-6. **Success only after it really happened.** `create_character` saves, moves the wizard to Review, shows a notice on the page, and only then answers. A second call is refused.
-7. **Honest annotations.** `readOnlyHint` on the two read tools, `consequentialHint` on `create_character`.
+6. **Success only after it really happened.** `create_character` saves, moves the wizard to Review and shows a notice on the page. The screen renders that with `flushSync` before the tool answers. A second call is refused, and so is a call after the person already pressed the button.
+7. **Nothing is dropped silently.** An unknown field, attribute or cosmetic, or a value of the wrong type, is an error that names the valid choices. Nothing is applied until the whole input is valid.
+8. **Honest annotations.** `readOnlyHint` on the two read tools, `consequentialHint` on `create_character`.
 
 ## Test it
 
@@ -128,7 +129,8 @@ Built on the TypeScript SDK v2 (`@modelcontextprotocol/server`). It serves stdio
 - **`executeTool(tool, input)`** takes the Tool object from `getTools()` and the input as an object, not a name and a JSON string.
 - It's `document.modelContext`. `navigator.modelContext` was removed in Chrome 152, so older tutorials fail.
 - For real visitors (no flag) your site needs an origin trial token. The trial runs from Chrome 149 to 162.
-- The regular and UI SDK screens show no success message after creating (two of three agents remarked on it). The WebMCP version adds one. It's worth adding to any real app.
+- In the first run the regular and UI SDK screens showed no success message after creating, and two of three agents remarked on it. Every screen now shows one and disables the button, so a second click can't save the character twice. It's worth doing in any real app.
+- **Mark the irreversible button for UI SDK.** The dialog's "Yes, create" carries `data-agent-confirm`, and `registerTools` gets an `allow` that asks the person for those steps. With `allow: () => true` an agent could create the character through `act` without anyone saying yes. Its text differs from the "Create character" trigger on purpose: a press looks at the buttons already on the page first.
 
 ## Status
 

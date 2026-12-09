@@ -8,6 +8,7 @@ import { Select } from "@base-ui/react/select"
 import { Slider } from "@base-ui/react/slider"
 import { Switch } from "@base-ui/react/switch"
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 import {
   attribute,
@@ -83,25 +84,44 @@ function Screen({
   const [notice, setNotice] = React.useState("")
   const live = React.useRef(character)
   live.current = character
+  // The draft that was saved last, so neither a second click nor an agent
+  // saves the same character twice.
+  const createdRef = React.useRef<string | null>(null)
+  const [createdId, setCreatedId] = React.useState<string | null>(null)
+  const created = createdId === JSON.stringify(character)
+
+  // The one way to create, for the dialog's button and for any tool. flushSync
+  // renders the result before it returns, so a tool answers only once the
+  // person can see what happened.
+  const create = React.useCallback(() => {
+    const draft = live.current
+    const identity = JSON.stringify(draft)
+    if (createdRef.current === identity) {
+      return false
+    }
+    save(draft)
+    createdRef.current = identity
+    flushSync(() => {
+      setCreatedId(identity)
+      setError("")
+      setStep(steps.length - 1)
+      setNotice(`${draft.name} was created on ${labelOf(servers, draft.server)}.`)
+    })
+    return true
+  }, [])
+
   React.useEffect(
     () =>
       connect?.({
         get: () => live.current,
         update: (patch) => {
           live.current = { ...live.current, ...patch }
-          setCharacter(live.current)
+          flushSync(() => setCharacter(live.current))
           return live.current
         },
-        create: () => {
-          save(live.current)
-          setError("")
-          setStep(steps.length - 1)
-          setNotice(
-            `${live.current.name} was created on ${labelOf(servers, live.current.server)}.`
-          )
-        },
+        create,
       }),
-    [connect]
+    [connect, create]
   )
   const update = (patch: Partial<Character>) =>
     setCharacter((current) => ({ ...current, ...patch }))
@@ -292,8 +312,12 @@ function Screen({
             Next
           </Button>
         ) : (
-          <Button className="button" onClick={() => setConfirming(true)}>
-            Create character
+          <Button
+            className="button"
+            disabled={created}
+            onClick={() => setConfirming(true)}
+          >
+            {created ? "Character created" : "Create character"}
           </Button>
         )}
       </div>
@@ -312,9 +336,9 @@ function Screen({
               <AlertDialog.Close className="button">Cancel</AlertDialog.Close>
               <AlertDialog.Close
                 className="button"
-                onClick={() => save(character)}
+                onClick={create}
               >
-                Create
+                Yes, create
               </AlertDialog.Close>
             </div>
           </AlertDialog.Popup>
